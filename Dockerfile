@@ -8,6 +8,12 @@ COPY pyproject.toml /var/tmp/process_arpae_retriever/
 COPY README.md /var/tmp/process_arpae_retriever/
 WORKDIR /var/tmp/process_arpae_retriever
 RUN pip install .
+
+# Fix PROJ database version mismatch (pyproj expects v6+, base image has v4)
+RUN apt-get update && apt-get install -y --no-install-recommends proj-bin libproj-dev && \
+    pip install --upgrade --force-reinstall pyproj && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
 ADD tests /var/task/tests
 
 #Clean up
